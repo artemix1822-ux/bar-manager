@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactElement } from 'react'
 import { supabase } from '../lib/supabaseClient'
 import Layout from '../components/Layout'
 
@@ -34,19 +34,48 @@ interface BackOfficeProps {
   onOpenRecap: () => void
   onOpenPerformances: () => void
   onOpenHistorique: () => void
+  onOpenParametres: () => void
 }
 
 type Tab = 'serveurs' | 'catalogue' | 'comptes'
 
 const avatarColors = [
   'from-violet-500 to-indigo-500',
-  'from-rose-400 to-orange-400',
+  'from-fuchsia-500 to-violet-600',
   'from-emerald-400 to-teal-500',
   'from-sky-400 to-blue-500',
-  'from-amber-400 to-pink-500',
+  'from-violet-400 to-purple-600',
 ]
 
-export default function BackOffice({ onBack, onOpenRecap, onOpenPerformances, onOpenHistorique }: BackOfficeProps) {
+const tabIcons: Record<Tab, ReactElement> = {
+  serveurs: (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+      <circle cx="9" cy="7" r="4" />
+      <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+    </svg>
+  ),
+  catalogue: (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+      <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+    </svg>
+  ),
+  comptes: (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 21c0-4 3.6-6 8-6s8 2 8 6" />
+    </svg>
+  ),
+}
+
+export default function BackOffice({
+  onBack,
+  onOpenRecap,
+  onOpenPerformances,
+  onOpenHistorique,
+  onOpenParametres,
+}: BackOfficeProps) {
   const [tab, setTab] = useState<Tab>('serveurs')
   const [servers, setServers] = useState<Server[]>([])
   const [categories, setCategories] = useState<Category[]>([])
@@ -165,24 +194,24 @@ export default function BackOffice({ onBack, onOpenRecap, onOpenPerformances, on
 
     return (
       <div key={cat.id} className={depth > 0 ? 'ml-4' : ''}>
-        <div className="flex justify-between items-center p-3 border-b border-gray-100 dark:border-gray-700">
+        <div className="flex justify-between items-center p-3 border-b border-gray-100 dark:border-white/10 hover:bg-violet-50/40 dark:hover:bg-white/[0.03] transition-colors">
           {editingCategoryId === cat.id ? (
             <div className="flex gap-2 flex-1">
               <input
                 autoFocus
                 value={editingCategoryName}
                 onChange={(e) => setEditingCategoryName(e.target.value)}
-                className="border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 dark:text-gray-100 rounded-lg px-2 py-1 flex-1 text-sm focus:outline-none focus:ring-2 focus:ring-violet-400"
+                className="border border-gray-200 dark:border-white/10 bg-white dark:bg-gray-900 dark:text-gray-100 rounded-lg px-2 py-1 flex-1 text-sm focus:outline-none focus:ring-2 focus:ring-violet-400"
               />
               <button
                 onClick={() => saveCategory(cat.id)}
-                className="text-xs bg-violet-600 text-white px-3 py-1 rounded-lg font-semibold"
+                className="btn-interactive text-xs bg-violet-600 text-white px-3 py-1 rounded-lg font-semibold"
               >
                 OK
               </button>
               <button
                 onClick={() => setEditingCategoryId(null)}
-                className="text-xs bg-gray-200 dark:bg-gray-700 dark:text-gray-300 px-3 py-1 rounded-lg font-semibold"
+                className="btn-interactive text-xs bg-gray-200 dark:bg-white/10 dark:text-gray-300 px-3 py-1 rounded-lg font-semibold"
               >
                 Annuler
               </button>
@@ -191,15 +220,20 @@ export default function BackOffice({ onBack, onOpenRecap, onOpenPerformances, on
             <>
               <button
                 onClick={() => setOpenCategoryId(isOpen ? null : cat.id)}
-                className="font-medium text-left flex-1 text-sm text-gray-700 dark:text-gray-200"
+                className="font-medium text-left flex-1 text-sm text-gray-700 dark:text-gray-200 flex items-center gap-1.5"
               >
-                {isOpen ? '▾' : '▸'} {cat.name}
+                <span
+                  className={`inline-block text-violet-500 transition-transform duration-200 ${isOpen ? 'rotate-90' : ''}`}
+                >
+                  ▸
+                </span>
+                {cat.name}
               </button>
               <div className="flex gap-3 text-xs">
-                <button onClick={() => startEditCategory(cat)} className="text-gray-400 hover:text-gray-700 dark:hover:text-gray-200">
+                <button onClick={() => startEditCategory(cat)} className="text-gray-400 hover:text-violet-600 dark:hover:text-violet-300 transition-colors">
                   Renommer
                 </button>
-                <button onClick={() => deleteCategory(cat)} className="text-red-400 hover:text-red-600">
+                <button onClick={() => deleteCategory(cat)} className="text-red-400 hover:text-red-600 transition-colors">
                   Supprimer
                 </button>
               </div>
@@ -208,34 +242,34 @@ export default function BackOffice({ onBack, onOpenRecap, onOpenPerformances, on
         </div>
 
         {isOpen && (
-          <div className="pl-4 pb-2">
+          <div className="pl-4 pb-2 animate-fade-in">
             {subCats.map((sub) => renderCategoryBlock(sub, depth + 1))}
 
             {catProducts.map((prod) => (
-              <div key={prod.id} className="flex justify-between items-center py-2 border-b border-dashed border-gray-100 dark:border-gray-700">
+              <div key={prod.id} className="flex justify-between items-center py-2 border-b border-dashed border-gray-100 dark:border-white/10">
                 {editingProductId === prod.id ? (
                   <div className="flex gap-2 flex-1 items-center">
                     <input
                       autoFocus
                       value={editingProductName}
                       onChange={(e) => setEditingProductName(e.target.value)}
-                      className="border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 dark:text-gray-100 rounded-lg px-2 py-1 flex-1 text-sm focus:outline-none focus:ring-2 focus:ring-violet-400"
+                      className="border border-gray-200 dark:border-white/10 bg-white dark:bg-gray-900 dark:text-gray-100 rounded-lg px-2 py-1 flex-1 text-sm focus:outline-none focus:ring-2 focus:ring-violet-400"
                     />
                     <input
                       type="number"
-                      value={editingProductPrice}
+                    value={editingProductPrice}
                       onChange={(e) => setEditingProductPrice(e.target.value)}
-                      className="border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 dark:text-gray-100 rounded-lg px-2 py-1 w-24 text-sm focus:outline-none focus:ring-2 focus:ring-violet-400"
+                      className="border border-gray-200 dark:border-white/10 bg-white dark:bg-gray-900 dark:text-gray-100 rounded-lg px-2 py-1 w-24 text-sm focus:outline-none focus:ring-2 focus:ring-violet-400"
                     />
                     <button
                       onClick={() => saveProduct(prod.id)}
-                      className="text-xs bg-violet-600 text-white px-3 py-1 rounded-lg font-semibold"
+                      className="btn-interactive text-xs bg-violet-600 text-white px-3 py-1 rounded-lg font-semibold"
                     >
                       OK
                     </button>
                     <button
                       onClick={() => setEditingProductId(null)}
-                      className="text-xs bg-gray-200 dark:bg-gray-700 dark:text-gray-300 px-3 py-1 rounded-lg font-semibold"
+                      className="btn-interactive text-xs bg-gray-200 dark:bg-white/10 dark:text-gray-300 px-3 py-1 rounded-lg font-semibold"
                     >
                       Annuler
                     </button>
@@ -243,13 +277,13 @@ export default function BackOffice({ onBack, onOpenRecap, onOpenPerformances, on
                 ) : (
                   <>
                     <span className="text-sm text-gray-600 dark:text-gray-300">
-                      {prod.name} — <span className="text-gray-400 dark:text-gray-500">{prod.default_price} FCFA</span>
+                      {prod.name} — <span className="text-violet-500 dark:text-violet-400 font-semibold">{prod.default_price} FCFA</span>
                     </span>
                     <div className="flex gap-3 text-xs">
-                      <button onClick={() => startEditProduct(prod)} className="text-gray-400 hover:text-gray-700 dark:hover:text-gray-200">
+                      <button onClick={() => startEditProduct(prod)} className="text-gray-400 hover:text-violet-600 dark:hover:text-violet-300 transition-colors">
                         Modifier
                       </button>
-                      <button onClick={() => deleteProduct(prod)} className="text-red-400 hover:text-red-600">
+                      <button onClick={() => deleteProduct(prod)} className="text-red-400 hover:text-red-600 transition-colors">
                         Supprimer
                       </button>
                     </div>
@@ -275,82 +309,75 @@ export default function BackOffice({ onBack, onOpenRecap, onOpenPerformances, on
       onOpenPerformances={onOpenPerformances}
       onOpenBackOffice={() => {}}
       onOpenHistorique={onOpenHistorique}
+      onOpenParametres={onOpenParametres}
     >
-      <div className="mb-6 flex items-center justify-between flex-wrap gap-2">
+      <div className="mb-6 flex items-center justify-between flex-wrap gap-3">
         <div className="flex items-center gap-3">
           <button
             onClick={onBack}
-            className="w-9 h-9 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center text-gray-500 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
+            className="btn-interactive w-9 h-9 rounded-full card-surface flex items-center justify-center text-gray-500 dark:text-gray-300 hover:text-violet-600 dark:hover:text-violet-300"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M19 12H5M12 19l-7-7 7-7" />
             </svg>
           </button>
-          <h1 className="text-2xl font-bold text-gray-800 dark:text-gray-100 tracking-tight">Back-office</h1>
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100 tracking-tight">Back-office</h1>
+            <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Serveurs, catalogue et accès</p>
+          </div>
         </div>
 
-        <div className="flex gap-1 bg-gray-100 dark:bg-gray-800 rounded-full p-1">
-          <button
-            onClick={() => setTab('serveurs')}
-            className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all duration-150 ${
-              tab === 'serveurs'
-                ? 'bg-white dark:bg-gray-900 text-violet-600 shadow-sm'
-                : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200'
-            }`}
-          >
-            Serveurs
-          </button>
-          <button
-            onClick={() => setTab('catalogue')}
-            className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all duration-150 ${
-              tab === 'catalogue'
-                ? 'bg-white dark:bg-gray-900 text-violet-600 shadow-sm'
-                : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200'
-            }`}
-          >
-            Catégories & Produits
-          </button>
-          <button
-            onClick={() => setTab('comptes')}
-            className={`relative px-3 py-1.5 rounded-full text-xs font-medium transition-all duration-150 ${
-              tab === 'comptes'
-                ? 'bg-white dark:bg-gray-900 text-violet-600 shadow-sm'
-                : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200'
-            }`}
-          >
-            Comptes
-            {pendingProfiles.length > 0 && (
-              <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white text-[10px] rounded-full flex items-center justify-center">
-                {pendingProfiles.length}
-              </span>
-            )}
-          </button>
+        <div className="flex gap-1 bg-violet-100/60 dark:bg-white/5 rounded-full p-1 border border-violet-200/40 dark:border-white/10">
+          {(['serveurs', 'catalogue', 'comptes'] as Tab[]).map((t) => (
+            <button
+              key={t}
+              onClick={() => setTab(t)}
+              className={`btn-interactive relative flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium ${
+                tab === t
+                  ? 'bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white shadow-sm shadow-violet-500/30'
+                  : 'text-gray-500 dark:text-gray-400 hover:text-violet-700 dark:hover:text-violet-300'
+              }`}
+            >
+              {tabIcons[t]}
+              {t === 'serveurs' ? 'Serveurs' : t === 'catalogue' ? 'Catégories & Produits' : 'Comptes'}
+              {t === 'comptes' && pendingProfiles.length > 0 && (
+                <span className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-red-500 text-white text-[10px] rounded-full flex items-center justify-center animate-glow-pulse">
+                  {pendingProfiles.length}
+                </span>
+              )}
+            </button>
+          ))}
         </div>
       </div>
 
       {loading ? (
-        <p className="text-gray-400 text-sm">Chargement...</p>
+        <div className="flex flex-col gap-2">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="h-16 rounded-2xl skeleton-shimmer" />
+          ))}
+        </div>
       ) : (
         <>
           {tab === 'serveurs' && (
             <>
-              <p className="text-xs text-gray-400 dark:text-gray-500 mb-4">
+              <p className="text-xs text-gray-500 dark:text-gray-400 mb-4">
                 Désactiver un serveur le retire des écrans de vente, mais garde tout son historique.
               </p>
               <div className="flex flex-col gap-2">
                 {servers.length === 0 && (
-                  <p className="text-gray-400 text-sm text-center p-6 bg-white/70 dark:bg-gray-900/70 rounded-2xl border border-gray-100 dark:border-gray-800">
+                  <p className="text-gray-400 text-sm text-center p-6 card-surface">
                     Aucun serveur pour l'instant.
                   </p>
                 )}
                 {servers.map((server, index) => (
                   <div
                     key={server.id}
-                    className="bg-white/70 dark:bg-gray-900/70 backdrop-blur-sm border border-gray-100 dark:border-gray-800 rounded-2xl p-4 flex justify-between items-center animate-fade-in"
+                    className="card-surface p-4 flex justify-between items-center animate-fade-in"
+                    style={{ animationDelay: `${index * 30}ms` }}
                   >
                     <div className="flex items-center gap-3">
                       <span
-                        className={`w-9 h-9 shrink-0 rounded-full flex items-center justify-center text-white font-bold text-sm ${
+                        className={`w-9 h-9 shrink-0 rounded-full flex items-center justify-center text-white font-bold text-sm shadow-sm ${
                           server.active
                             ? `bg-gradient-to-br ${avatarColors[index % avatarColors.length]}`
                             : 'bg-gray-300 dark:bg-gray-700'
@@ -368,10 +395,10 @@ export default function BackOffice({ onBack, onOpenRecap, onOpenPerformances, on
                     </div>
                     <button
                       onClick={() => toggleActive(server)}
-                      className={`text-xs font-semibold px-3 py-1.5 rounded-full transition-colors ${
+                      className={`btn-interactive text-xs font-semibold px-3 py-1.5 rounded-full ${
                         server.active
-                          ? 'bg-red-50 dark:bg-red-950 text-red-500 hover:bg-red-100'
-                          : 'bg-emerald-50 dark:bg-emerald-950 text-emerald-600 hover:bg-emerald-100'
+                          ? 'bg-red-50 dark:bg-red-500/10 text-red-500 hover:bg-red-100 dark:hover:bg-red-500/20'
+                          : 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 hover:bg-emerald-100 dark:hover:bg-emerald-500/20'
                       }`}
                     >
                       {server.active ? 'Désactiver' : 'Réactiver'}
@@ -384,19 +411,22 @@ export default function BackOffice({ onBack, onOpenRecap, onOpenPerformances, on
 
           {tab === 'catalogue' && (
             <>
-              <p className="text-xs text-gray-400 dark:text-gray-500 mb-4">
+              <p className="text-xs text-gray-500 dark:text-gray-400 mb-4">
                 Clique sur une catégorie pour voir son contenu. Pour ajouter de nouvelles catégories/produits, utilise le "+"
                 depuis un écran de vente.
               </p>
-              <div className="bg-white/70 dark:bg-gray-900/70 backdrop-blur-sm border border-gray-100 dark:border-gray-800 rounded-2xl overflow-hidden">
+              <div className="card-surface overflow-hidden">
                 {topCategories.map((cat) => renderCategoryBlock(cat, 0))}
+                {topCategories.length === 0 && (
+                  <p className="text-gray-400 text-sm text-center p-6">Aucune catégorie pour l'instant.</p>
+                )}
               </div>
             </>
           )}
 
           {tab === 'comptes' && (
             <>
-              <p className="text-xs text-gray-400 dark:text-gray-500 mb-4">
+              <p className="text-xs text-gray-500 dark:text-gray-400 mb-4">
                 Un nouveau compte créé via "Créer un compte" doit être validé ici avant de pouvoir se connecter.
               </p>
 
@@ -406,10 +436,11 @@ export default function BackOffice({ onBack, onOpenRecap, onOpenPerformances, on
                     En attente de validation ({pendingProfiles.length})
                   </p>
                   <div className="flex flex-col gap-2 mb-6">
-                    {pendingProfiles.map((profile) => (
+                    {pendingProfiles.map((profile, index) => (
                       <div
                         key={profile.id}
-                        className="bg-orange-50 dark:bg-orange-950 border border-orange-100 dark:border-orange-900 rounded-2xl p-4 flex justify-between items-center animate-fade-in"
+                        className="bg-orange-50 dark:bg-orange-500/10 border border-orange-100 dark:border-orange-500/20 rounded-2xl p-4 flex justify-between items-center animate-fade-in"
+                        style={{ animationDelay: `${index * 30}ms` }}
                       >
                         <div>
                           <p className="text-sm font-medium text-gray-700 dark:text-gray-200">{profile.email}</p>
@@ -419,7 +450,7 @@ export default function BackOffice({ onBack, onOpenRecap, onOpenPerformances, on
                         </div>
                         <button
                           onClick={() => approveProfile(profile)}
-                          className="text-xs font-semibold px-3 py-1.5 rounded-full bg-emerald-500 text-white hover:bg-emerald-600 transition-colors"
+                          className="btn-interactive text-xs font-semibold px-3 py-1.5 rounded-full bg-emerald-500 text-white hover:bg-emerald-600 shadow-sm shadow-emerald-500/30"
                         >
                           Approuver
                         </button>
@@ -432,20 +463,21 @@ export default function BackOffice({ onBack, onOpenRecap, onOpenPerformances, on
               <p className="font-semibold text-gray-700 dark:text-gray-200 text-sm mb-3">Comptes actifs</p>
               <div className="flex flex-col gap-2">
                 {approvedProfiles.length === 0 && (
-                  <p className="text-gray-400 text-sm text-center p-6 bg-white/70 dark:bg-gray-900/70 rounded-2xl border border-gray-100 dark:border-gray-800">
+                  <p className="text-gray-400 text-sm text-center p-6 card-surface">
                     Aucun compte actif.
                   </p>
                 )}
-                {approvedProfiles.map((profile) => (
+                {approvedProfiles.map((profile, index) => (
                   <div
                     key={profile.id}
-                    className="bg-white/70 dark:bg-gray-900/70 backdrop-blur-sm border border-gray-100 dark:border-gray-800 rounded-2xl p-4 flex justify-between items-center animate-fade-in"
+                    className="card-surface p-4 flex justify-between items-center animate-fade-in"
+                    style={{ animationDelay: `${index * 30}ms` }}
                   >
                     <div>
                       <p className="text-sm font-medium text-gray-700 dark:text-gray-200">
                         {profile.email}
                         {profile.id === currentUserId && (
-                          <span className="ml-2 text-xs text-violet-600 bg-violet-50 dark:bg-violet-950 px-2 py-0.5 rounded-full">
+                          <span className="ml-2 text-xs text-violet-700 dark:text-violet-300 bg-violet-100 dark:bg-violet-500/10 px-2 py-0.5 rounded-full font-semibold">
                             Toi
                           </span>
                         )}
@@ -457,7 +489,7 @@ export default function BackOffice({ onBack, onOpenRecap, onOpenPerformances, on
                     {profile.id !== currentUserId && (
                       <button
                         onClick={() => revokeProfile(profile)}
-                        className="text-xs font-semibold px-3 py-1.5 rounded-full bg-red-50 dark:bg-red-950 text-red-500 hover:bg-red-100 transition-colors"
+                        className="btn-interactive text-xs font-semibold px-3 py-1.5 rounded-full bg-red-50 dark:bg-red-500/10 text-red-500 hover:bg-red-100 dark:hover:bg-red-500/20"
                       >
                         Retirer l'accès
                       </button>

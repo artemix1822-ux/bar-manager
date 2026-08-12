@@ -3,12 +3,13 @@ import { supabase } from '../lib/supabaseClient'
 import { getInitialTheme, applyTheme } from '../lib/theme'
 
 interface TopNavProps {
-  active: 'serveurs' | 'historique' | 'performances' | 'backoffice' | 'recap'
+  active: 'serveurs' | 'historique' | 'performances' | 'backoffice' | 'recap' | 'parametres'
   onGoHome: () => void
   onOpenRecap: () => void
   onOpenPerformances: () => void
   onOpenBackOffice: () => void
   onOpenHistorique: () => void
+  onOpenParametres: () => void
 }
 
 export default function TopNav({
@@ -18,6 +19,7 @@ export default function TopNav({
   onOpenPerformances,
   onOpenBackOffice,
   onOpenHistorique,
+  onOpenParametres,
 }: TopNavProps) {
   const [theme, setTheme] = useState<'light' | 'dark'>('light')
 
@@ -44,28 +46,32 @@ export default function TopNav({
     { key: 'performances', label: 'Performances', onClick: onOpenPerformances },
     { key: 'historique', label: 'Historique', onClick: onOpenHistorique },
     { key: 'backoffice', label: 'Back-office', onClick: onOpenBackOffice },
+    { key: 'parametres', label: 'Paramètres', onClick: onOpenParametres },
   ] as const
 
   return (
-    <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 dark:border-gray-800">
-      <div className="flex items-center gap-2">
-        <div className="w-8 h-8 rounded-lg bg-violet-600 flex items-center justify-center text-white font-bold text-sm">
+    <div className="relative flex items-center justify-between px-6 py-3.5 bg-gradient-to-r from-[#170a2e] via-[#2f1360] to-[#1c0f3a] border-b border-violet-400/20">
+      <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-violet-400/70 to-transparent" />
+      <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-amber-400/25 to-transparent" />
+
+      <div className="flex items-center gap-2.5">
+        <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-500 via-violet-600 to-fuchsia-600 flex items-center justify-center text-white font-bold text-sm shadow-sm shadow-violet-500/40 ring-1 ring-violet-300/30 btn-interactive">
           B
         </div>
-        <span className="font-semibold text-gray-800 dark:text-gray-100 text-sm hidden sm:block">
+        <span className="font-semibold text-gray-100 text-sm hidden sm:block tracking-tight">
           Bar Manager
         </span>
       </div>
 
-      <nav className="flex items-center gap-1 bg-gray-100 dark:bg-gray-800 rounded-full p-1">
+      <nav className="flex items-center gap-1 bg-white/5 rounded-full p-1 overflow-x-auto max-w-full border border-violet-400/15">
         {navItems.map((item) => (
           <button
             key={item.key}
             onClick={item.onClick}
-            className={`px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all duration-150 ${
+            className={`btn-interactive px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap ${
               active === item.key
-                ? 'bg-white dark:bg-gray-900 text-violet-600 shadow-sm'
-                : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200'
+                ? 'bg-gradient-to-r from-violet-600 via-violet-500 to-fuchsia-600 text-white shadow-sm shadow-violet-500/30'
+                : 'text-gray-300 hover:text-white hover:bg-white/10'
             }`}
           >
             {item.label}
@@ -76,7 +82,7 @@ export default function TopNav({
       <div className="flex items-center gap-2">
         <button
           onClick={toggleTheme}
-          className="w-9 h-9 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center text-gray-500 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
+          className="btn-interactive w-9 h-9 rounded-full bg-white/5 flex items-center justify-center text-gray-300 hover:bg-white/10 hover:text-violet-300"
           title="Changer le thème"
         >
           {theme === 'light' ? (
@@ -92,7 +98,7 @@ export default function TopNav({
         </button>
         <button
           onClick={handleLogout}
-          className="w-9 h-9 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center text-gray-500 dark:text-gray-300 hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-950 transition-colors"
+          className="w-9 h-9 rounded-full bg-white/5 flex items-center justify-center text-gray-300 hover:bg-red-500/20 hover:text-red-300 transition-colors"
           title="Déconnexion"
         >
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">

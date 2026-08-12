@@ -37,6 +37,7 @@ interface ServerSalesProps {
   onOpenPerformances: () => void
   onOpenBackOffice: () => void
   onOpenHistorique: () => void
+  onOpenParametres: () => void
 }
 
 export default function ServerSales({
@@ -46,6 +47,7 @@ export default function ServerSales({
   onOpenPerformances,
   onOpenBackOffice,
   onOpenHistorique,
+  onOpenParametres,
 }: ServerSalesProps) {
   const [categories, setCategories] = useState<Category[]>([])
   const [products, setProducts] = useState<Product[]>([])
@@ -183,12 +185,12 @@ export default function ServerSales({
   }
 
   const categoryColors = [
-    'from-violet-500 to-indigo-500',
-    'from-rose-400 to-orange-400',
-    'from-emerald-400 to-teal-500',
-    'from-sky-400 to-blue-500',
+    'from-violet-500 to-indigo-600',
+    'from-rose-400 to-orange-500',
+    'from-emerald-400 to-teal-600',
+    'from-sky-400 to-blue-600',
     'from-amber-400 to-pink-500',
-    'from-fuchsia-500 to-purple-500',
+    'from-fuchsia-500 to-purple-600',
   ]
 
   return (
@@ -199,77 +201,114 @@ export default function ServerSales({
       onOpenPerformances={onOpenPerformances}
       onOpenBackOffice={onOpenBackOffice}
       onOpenHistorique={onOpenHistorique}
+      onOpenParametres={onOpenParametres}
     >
-      <div className="mb-6 flex items-center justify-between flex-wrap gap-2">
+      {/* En-tête serveur */}
+      <div className="mb-6 flex items-center justify-between flex-wrap gap-3">
         <div className="flex items-center gap-3">
           <button
             onClick={onBack}
-            className="w-9 h-9 rounded-full bg-gray-100 dark:bg-white/10 flex items-center justify-center text-gray-500 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-white/20 transition-colors"
+            className="w-9 h-9 rounded-full card-surface flex items-center justify-center text-gray-600 dark:text-gray-300 hover:text-violet-600 transition-colors"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M19 12H5M12 19l-7-7 7-7" />
             </svg>
           </button>
-          <h1 className="text-2xl font-bold text-gray-800 dark:text-gray-100 tracking-tight">{server.name}</h1>
+          <div className="flex items-center gap-3">
+            <span className="w-10 h-10 rounded-full bg-gradient-to-br from-violet-500 to-violet-700 flex items-center justify-center text-white font-bold text-sm shadow-sm shadow-violet-500/30">
+              {server.name.charAt(0).toUpperCase()}
+            </span>
+            <div>
+              <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100 tracking-tight leading-tight">{server.name}</h1>
+              <p className="text-xs text-gray-500 dark:text-gray-400">Point de vente</p>
+            </div>
+          </div>
         </div>
         {nbRetours > 0 && (
-          <span className="text-xs font-medium text-orange-600 bg-orange-50 dark:bg-orange-500/10 dark:text-orange-300 px-3 py-1.5 rounded-full">
+          <span className="text-xs font-medium text-orange-700 bg-orange-100 dark:bg-orange-500/10 dark:text-orange-300 px-3 py-1.5 rounded-full">
             {nbRetours} retour(s) signalé(s)
           </span>
         )}
       </div>
 
+      {/* Totaux du jour pour ce serveur */}
       <div className="grid grid-cols-2 gap-4 mb-6">
-        <div className="bg-white/70 dark:bg-gray-900/50 backdrop-blur-sm border border-gray-100 dark:border-white/10 rounded-2xl p-4 animate-fade-in">
-          <p className="text-xs text-gray-500 dark:text-gray-400 font-medium">Espèce (à reverser)</p>
+        <div className="card-surface p-4 animate-fade-in border-l-4 !border-l-emerald-500">
+          <p className="text-xs text-gray-600 dark:text-gray-400 font-medium">Espèce (à reverser)</p>
           <AnimatedNumber
             value={totalEspece}
             suffix=" F"
-            className="text-2xl font-bold text-gray-800 dark:text-gray-100 mt-1 block"
+            className="text-2xl font-bold text-gray-900 dark:text-gray-100 mt-1 block"
           />
         </div>
-        <div className="bg-white/70 dark:bg-gray-900/50 backdrop-blur-sm border border-gray-100 dark:border-white/10 rounded-2xl p-4 animate-fade-in">
-          <p className="text-xs text-gray-500 dark:text-gray-400 font-medium">Wave</p>
+        <div className="card-surface p-4 animate-fade-in border-l-4 !border-l-blue-500">
+          <p className="text-xs text-gray-600 dark:text-gray-400 font-medium">Wave</p>
           <AnimatedNumber
             value={totalWave}
             suffix=" F"
-            className="text-2xl font-bold text-gray-800 dark:text-gray-100 mt-1 block"
+            className="text-2xl font-bold text-gray-900 dark:text-gray-100 mt-1 block"
           />
         </div>
       </div>
 
+      {/* Fil d'ariane catégories */}
+      {(selectedCategory || selectedSubCategory) && (
+        <div className="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400 mb-3">
+          <button onClick={handleBackToTopCategories} className="hover:text-violet-600 font-medium">
+            Catégories
+          </button>
+          {selectedCategory && (
+            <>
+              <span>/</span>
+              <button
+                onClick={handleBackToSubCategories}
+                className={`hover:text-violet-600 font-medium ${!selectedSubCategory ? 'text-violet-600' : ''}`}
+              >
+                {selectedCategory.name}
+              </button>
+            </>
+          )}
+          {selectedSubCategory && (
+            <>
+              <span>/</span>
+              <span className="text-violet-600 font-medium">{selectedSubCategory.name}</span>
+            </>
+          )}
+        </div>
+      )}
+
       {!selectedCategory && (
         <>
-          <p className="font-semibold text-gray-700 dark:text-gray-200 text-sm mb-3">Catégories</p>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-6">
+          <p className="font-semibold text-gray-800 dark:text-gray-200 text-sm mb-3">Catégories</p>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 mb-6">
             {topCategories.map((cat, index) => (
               <button
                 key={cat.id}
                 onClick={() => handleSelectTopCategory(cat)}
-                className="animate-fade-in bg-white/70 dark:bg-gray-900/50 backdrop-blur-sm border border-gray-100 dark:border-white/10 rounded-2xl p-4 flex items-center gap-3 hover:shadow-md hover:-translate-y-0.5 transition-all duration-150 text-left"
+                className="animate-fade-in card-surface p-4 flex items-center gap-3 hover:shadow-lg hover:-translate-y-0.5 hover:!border-violet-300 transition-all duration-150 text-left"
                 style={{ animationDelay: `${index * 30}ms` }}
               >
                 <span
-                  className={`w-9 h-9 shrink-0 rounded-full bg-gradient-to-br ${
+                  className={`w-10 h-10 shrink-0 rounded-xl bg-gradient-to-br ${
                     categoryColors[index % categoryColors.length]
-                  } flex items-center justify-center text-white font-bold text-sm`}
+                  } flex items-center justify-center text-white font-bold text-sm shadow-sm`}
                 >
                   {cat.name.charAt(0).toUpperCase()}
                 </span>
-                <span className="font-medium text-gray-700 dark:text-gray-200 text-sm">{cat.name}</span>
+                <span className="font-semibold text-gray-800 dark:text-gray-200 text-sm">{cat.name}</span>
               </button>
             ))}
 
             {!showAddCategory ? (
               <button
                 onClick={() => setShowAddCategory(true)}
-                className="border-2 border-dashed border-gray-200 dark:border-white/20 rounded-2xl p-4 flex items-center justify-center gap-2 text-gray-400 hover:border-violet-300 hover:text-violet-500 transition-colors"
+                className="border-2 border-dashed border-violet-200 dark:border-white/20 rounded-2xl p-4 flex items-center justify-center gap-2 text-violet-400 hover:border-violet-400 hover:text-violet-600 hover:bg-violet-50 dark:hover:bg-white/5 transition-colors"
               >
-                <span>+</span>
+                <span className="text-lg leading-none">+</span>
                 <span className="text-sm font-medium">Ajouter</span>
               </button>
             ) : (
-              <form onSubmit={handleAddCategory} className="bg-white/70 dark:bg-gray-900/50 backdrop-blur-sm border border-gray-100 dark:border-white/10 rounded-2xl p-3 flex flex-col gap-2">
+              <form onSubmit={handleAddCategory} className="card-surface p-3 flex flex-col gap-2">
                 <input
                   autoFocus
                   placeholder="Nom catégorie"
@@ -297,19 +336,13 @@ export default function ServerSales({
 
       {selectedCategory && !selectedSubCategory && subCategories.length > 0 && (
         <>
-          <button
-            onClick={handleBackToTopCategories}
-            className="text-sm text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 mb-3 flex items-center gap-1"
-          >
-            ← Catégories
-          </button>
-          <p className="font-semibold text-gray-700 dark:text-gray-200 text-sm mb-3">{selectedCategory.name}</p>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-6">
+          <p className="font-semibold text-gray-800 dark:text-gray-200 text-sm mb-3">{selectedCategory.name}</p>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 mb-6">
             {subCategories.map((sub, index) => (
               <button
                 key={sub.id}
                 onClick={() => setSelectedSubCategory(sub)}
-                className="animate-fade-in bg-white/70 dark:bg-gray-900/50 backdrop-blur-sm border border-gray-100 dark:border-white/10 rounded-2xl p-4 font-medium text-gray-700 dark:text-gray-200 text-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-150"
+                className="animate-fade-in card-surface p-4 font-semibold text-gray-800 dark:text-gray-200 text-sm hover:shadow-lg hover:-translate-y-0.5 hover:!border-violet-300 transition-all duration-150"
                 style={{ animationDelay: `${index * 30}ms` }}
               >
                 {sub.name}
@@ -319,12 +352,12 @@ export default function ServerSales({
             {!showAddCategory ? (
               <button
                 onClick={() => setShowAddCategory(true)}
-                className="border-2 border-dashed border-gray-200 dark:border-white/20 rounded-2xl p-4 text-gray-400 hover:border-violet-300 hover:text-violet-500 transition-colors text-sm font-medium"
+                className="border-2 border-dashed border-violet-200 dark:border-white/20 rounded-2xl p-4 text-violet-400 hover:border-violet-400 hover:text-violet-600 hover:bg-violet-50 dark:hover:bg-white/5 transition-colors text-sm font-medium"
               >
                 + Ajouter
               </button>
             ) : (
-              <form onSubmit={handleAddCategory} className="bg-white/70 dark:bg-gray-900/50 backdrop-blur-sm border border-gray-100 dark:border-white/10 rounded-2xl p-3 flex flex-col gap-2">
+              <form onSubmit={handleAddCategory} className="card-surface p-3 flex flex-col gap-2">
                 <input
                   autoFocus
                   placeholder="Nom sous-catégorie"
@@ -352,23 +385,19 @@ export default function ServerSales({
 
       {selectedCategory && (selectedSubCategory || subCategories.length === 0) && (
         <>
-          <button
-            onClick={selectedSubCategory ? handleBackToSubCategories : handleBackToTopCategories}
-            className="text-sm text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 mb-3"
-          >
-            ← {selectedSubCategory ? selectedCategory.name : 'Catégories'}
-          </button>
-          <p className="font-semibold text-gray-700 dark:text-gray-200 text-sm mb-3">{activeCategory?.name}</p>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-6">
+          <p className="font-semibold text-gray-800 dark:text-gray-200 text-sm mb-3">{activeCategory?.name}</p>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 mb-6">
             {categoryProducts.map((prod, index) => (
               <button
                 key={prod.id}
                 onClick={() => openPendingSale(prod)}
-                className="animate-fade-in bg-white/70 dark:bg-gray-900/50 backdrop-blur-sm border border-gray-100 dark:border-white/10 rounded-2xl p-4 text-left hover:shadow-md hover:-translate-y-0.5 transition-all duration-150"
+                className="animate-fade-in card-surface p-4 text-left hover:shadow-lg hover:-translate-y-0.5 hover:!border-violet-300 transition-all duration-150 group"
                 style={{ animationDelay: `${index * 25}ms` }}
               >
-                <p className="font-medium text-gray-700 dark:text-gray-200 text-sm">{prod.name}</p>
-                <p className="text-xs text-violet-600 dark:text-violet-400 font-semibold mt-1">
+                <p className="font-semibold text-gray-800 dark:text-gray-200 text-sm group-hover:text-violet-700 dark:group-hover:text-violet-300">
+                  {prod.name}
+                </p>
+                <p className="text-xs text-violet-600 dark:text-violet-400 font-bold mt-1.5">
                   {prod.default_price} FCFA
                 </p>
               </button>
@@ -377,12 +406,12 @@ export default function ServerSales({
             {!showAddProduct ? (
               <button
                 onClick={() => setShowAddProduct(true)}
-                className="border-2 border-dashed border-gray-200 dark:border-white/20 rounded-2xl p-4 text-gray-400 hover:border-violet-300 hover:text-violet-500 transition-colors text-sm font-medium"
+                className="border-2 border-dashed border-violet-200 dark:border-white/20 rounded-2xl p-4 text-violet-400 hover:border-violet-400 hover:text-violet-600 hover:bg-violet-50 dark:hover:bg-white/5 transition-colors text-sm font-medium"
               >
                 + Ajouter
               </button>
             ) : (
-              <form onSubmit={handleAddProduct} className="bg-white/70 dark:bg-gray-900/50 backdrop-blur-sm border border-gray-100 dark:border-white/10 rounded-2xl p-3 flex flex-col gap-2">
+              <form onSubmit={handleAddProduct} className="card-surface p-3 flex flex-col gap-2">
                 <input
                   autoFocus
                   placeholder="Nom produit"
@@ -415,34 +444,35 @@ export default function ServerSales({
         </>
       )}
 
+      {/* Modale de confirmation de vente */}
       {pendingProduct && (
-        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center p-6 z-50">
-          <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-xl p-6 w-full max-w-sm animate-fade-in">
-            <h3 className="font-semibold text-lg text-gray-800 dark:text-gray-100 mb-4">{pendingProduct.name}</h3>
-            <label className="text-xs text-gray-500 dark:text-gray-400 font-medium">Prix</label>
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-6 z-50">
+          <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl p-6 w-full max-w-sm animate-fade-in border-t-4 border-violet-500">
+            <h3 className="font-bold text-lg text-gray-900 dark:text-gray-100 mb-4">{pendingProduct.name}</h3>
+            <label className="text-xs text-gray-600 dark:text-gray-400 font-medium">Prix</label>
             <input
               type="number"
               value={pendingPrice}
               onChange={(e) => setPendingPrice(e.target.value)}
-              className="border border-gray-200 dark:border-white/10 bg-white dark:bg-gray-800 dark:text-gray-100 rounded-lg px-3 py-2 w-full mt-1 mb-4 focus:outline-none focus:ring-2 focus:ring-violet-400"
+              className="border border-gray-200 dark:border-white/10 bg-white dark:bg-gray-800 dark:text-gray-100 rounded-lg px-3 py-2 w-full mt-1 mb-4 focus:outline-none focus:ring-2 focus:ring-violet-400 text-lg font-semibold"
             />
             <div className="grid grid-cols-2 gap-3 mb-3">
               <button
                 onClick={() => confirmSale('espece')}
-                className="bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl py-3 font-semibold transition-colors"
+                className="btn-interactive bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl py-3 font-semibold shadow-sm shadow-emerald-500/30"
               >
                 Espèce
               </button>
               <button
                 onClick={() => confirmSale('wave')}
-                className="bg-blue-500 hover:bg-blue-600 text-white rounded-xl py-3 font-semibold transition-colors"
+                className="btn-interactive bg-blue-500 hover:bg-blue-600 text-white rounded-xl py-3 font-semibold shadow-sm shadow-blue-500/30"
               >
                 Wave
               </button>
             </div>
             <button
               onClick={() => setPendingProduct(null)}
-              className="w-full text-gray-400 text-sm hover:text-gray-600 dark:hover:text-gray-300"
+              className="w-full text-gray-500 text-sm hover:text-gray-700 dark:hover:text-gray-300"
             >
               Annuler
             </button>
@@ -450,23 +480,23 @@ export default function ServerSales({
         </div>
       )}
 
-      <p className="font-semibold text-gray-700 dark:text-gray-200 text-sm mb-3 mt-4">Ventes du jour</p>
-      <div className="bg-white/70 dark:bg-gray-900/50 backdrop-blur-sm border border-gray-100 dark:border-white/10 rounded-2xl divide-y divide-gray-100 dark:divide-white/10">
+      <p className="font-semibold text-gray-800 dark:text-gray-200 text-sm mb-3 mt-4">Ventes du jour</p>
+      <div className="card-surface divide-y divide-gray-100 dark:divide-white/10 overflow-hidden">
         {sales.length === 0 && (
-          <p className="text-gray-400 text-sm text-center p-6">Aucune vente pour l'instant.</p>
+          <p className="text-gray-500 dark:text-gray-400 text-sm text-center p-6">Aucune vente pour l'instant.</p>
         )}
         {sales.map((sale) => (
-          <div key={sale.id} className="flex justify-between items-center p-4">
+          <div key={sale.id} className="flex justify-between items-center p-4 hover:bg-violet-50/50 dark:hover:bg-white/5 transition-colors">
             <div>
-              <p className={`text-sm font-medium ${sale.returned ? 'line-through text-gray-400' : 'text-gray-700 dark:text-gray-200'}`}>
+              <p className={`text-sm font-medium ${sale.returned ? 'line-through text-gray-400' : 'text-gray-800 dark:text-gray-200'}`}>
                 {sale.products?.name}
                 {sale.returned && (
-                  <span className="ml-2 text-xs bg-orange-100 dark:bg-orange-500/10 text-orange-600 dark:text-orange-300 px-2 py-0.5 rounded-full no-underline inline-block">
+                  <span className="ml-2 text-xs bg-orange-100 dark:bg-orange-500/10 text-orange-700 dark:text-orange-300 px-2 py-0.5 rounded-full no-underline inline-block">
                     Retour
                   </span>
                 )}
               </p>
-              <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">
+              <p className="text-xs text-gray-500 dark:text-gray-500 mt-0.5">
                 {sale.price} FCFA · {sale.payment_method === 'espece' ? 'Espèce' : 'Wave'}
               </p>
             </div>
@@ -475,15 +505,15 @@ export default function ServerSales({
                 onClick={() => handleToggleReturn(sale)}
                 className={`text-xs font-medium px-2.5 py-1 rounded-full transition-colors ${
                   sale.returned
-                    ? 'bg-orange-100 dark:bg-orange-500/10 text-orange-600 dark:text-orange-300'
-                    : 'bg-gray-100 dark:bg-white/10 text-gray-400 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-white/20'
+                    ? 'bg-orange-100 dark:bg-orange-500/10 text-orange-700 dark:text-orange-300'
+                    : 'bg-gray-100 dark:bg-white/10 text-gray-500 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-white/20'
                 }`}
               >
                 {sale.returned ? 'Annuler retour' : 'Marquer retour'}
               </button>
               <button
                 onClick={() => handleUndo(sale.id)}
-                className="text-xs font-medium text-red-400 hover:text-red-600 px-2"
+                className="text-xs font-medium text-red-500 hover:text-red-700 px-2"
               >
                 Supprimer
               </button>

@@ -7,7 +7,7 @@ import Recap from './pages/Recap'
 import Performances from './pages/Performances'
 import BackOffice from './pages/BackOffice'
 import Historique from './pages/Historique'
-
+import Parametres from './pages/Parametres'
 
 interface Server {
   id: string
@@ -23,6 +23,7 @@ function App() {
   const [showPerformances, setShowPerformances] = useState(false)
   const [showBackOffice, setShowBackOffice] = useState(false)
   const [showHistorique, setShowHistorique] = useState(false)
+  const [showParametres, setShowParametres] = useState(false)
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -39,22 +40,35 @@ function App() {
     return <Login onLogin={() => setIsLoggedIn(true)} />
   }
 
+  const resetAll = () => {
+    setSelectedServer(null)
+    setShowRecap(false)
+    setShowPerformances(false)
+    setShowBackOffice(false)
+    setShowHistorique(false)
+    setShowParametres(false)
+  }
+
+  if (showParametres) {
+    return (
+      <Parametres
+        onBack={() => setShowParametres(false)}
+        onOpenRecap={() => { resetAll(); setShowRecap(true) }}
+        onOpenPerformances={() => { resetAll(); setShowPerformances(true) }}
+        onOpenBackOffice={() => { resetAll(); setShowBackOffice(true) }}
+        onOpenHistorique={() => { resetAll(); setShowHistorique(true) }}
+      />
+    )
+  }
+
   if (showHistorique) {
     return (
       <Historique
         onBack={() => setShowHistorique(false)}
-        onOpenRecap={() => {
-          setShowHistorique(false)
-          setShowRecap(true)
-        }}
-        onOpenPerformances={() => {
-          setShowHistorique(false)
-          setShowPerformances(true)
-        }}
-        onOpenBackOffice={() => {
-          setShowHistorique(false)
-          setShowBackOffice(true)
-        }}
+        onOpenRecap={() => { resetAll(); setShowRecap(true) }}
+        onOpenPerformances={() => { resetAll(); setShowPerformances(true) }}
+        onOpenBackOffice={() => { resetAll(); setShowBackOffice(true) }}
+        onOpenParametres={() => { resetAll(); setShowParametres(true) }}
       />
     )
   }
@@ -63,18 +77,10 @@ function App() {
     return (
       <BackOffice
         onBack={() => setShowBackOffice(false)}
-        onOpenRecap={() => {
-          setShowBackOffice(false)
-          setShowRecap(true)
-        }}
-        onOpenPerformances={() => {
-          setShowBackOffice(false)
-          setShowPerformances(true)
-        }}
-        onOpenHistorique={() => {
-          setShowBackOffice(false)
-          setShowHistorique(true)
-        }}
+        onOpenRecap={() => { resetAll(); setShowRecap(true) }}
+        onOpenPerformances={() => { resetAll(); setShowPerformances(true) }}
+        onOpenHistorique={() => { resetAll(); setShowHistorique(true) }}
+        onOpenParametres={() => { resetAll(); setShowParametres(true) }}
       />
     )
   }
@@ -83,18 +89,10 @@ function App() {
     return (
       <Performances
         onBack={() => setShowPerformances(false)}
-        onOpenRecap={() => {
-          setShowPerformances(false)
-          setShowRecap(true)
-        }}
-        onOpenBackOffice={() => {
-          setShowPerformances(false)
-          setShowBackOffice(true)
-        }}
-        onOpenHistorique={() => {
-          setShowPerformances(false)
-          setShowHistorique(true)
-        }}
+        onOpenRecap={() => { resetAll(); setShowRecap(true) }}
+        onOpenBackOffice={() => { resetAll(); setShowBackOffice(true) }}
+        onOpenHistorique={() => { resetAll(); setShowHistorique(true) }}
+        onOpenParametres={() => { resetAll(); setShowParametres(true) }}
       />
     )
   }
@@ -103,18 +101,10 @@ function App() {
     return (
       <Recap
         onBack={() => setShowRecap(false)}
-        onOpenPerformances={() => {
-          setShowRecap(false)
-          setShowPerformances(true)
-        }}
-        onOpenBackOffice={() => {
-          setShowRecap(false)
-          setShowBackOffice(true)
-        }}
-        onOpenHistorique={() => {
-          setShowRecap(false)
-          setShowHistorique(true)
-        }}
+        onOpenPerformances={() => { resetAll(); setShowPerformances(true) }}
+        onOpenBackOffice={() => { resetAll(); setShowBackOffice(true) }}
+        onOpenHistorique={() => { resetAll(); setShowHistorique(true) }}
+        onOpenParametres={() => { resetAll(); setShowParametres(true) }}
       />
     )
   }
@@ -124,22 +114,11 @@ function App() {
       <ServerSales
         server={selectedServer}
         onBack={() => setSelectedServer(null)}
-        onOpenRecap={() => {
-          setSelectedServer(null)
-          setShowRecap(true)
-        }}
-        onOpenPerformances={() => {
-          setSelectedServer(null)
-          setShowPerformances(true)
-        }}
-        onOpenBackOffice={() => {
-          setSelectedServer(null)
-          setShowBackOffice(true)
-        }}
-        onOpenHistorique={() => {
-          setSelectedServer(null)
-          setShowHistorique(true)
-        }}
+        onOpenRecap={() => { resetAll(); setShowRecap(true) }}
+        onOpenPerformances={() => { resetAll(); setShowPerformances(true) }}
+        onOpenBackOffice={() => { resetAll(); setShowBackOffice(true) }}
+        onOpenHistorique={() => { resetAll(); setShowHistorique(true) }}
+        onOpenParametres={() => { resetAll(); setShowParametres(true) }}
       />
     )
   }
@@ -151,6 +130,7 @@ function App() {
       onOpenPerformances={() => setShowPerformances(true)}
       onOpenBackOffice={() => setShowBackOffice(true)}
       onOpenHistorique={() => setShowHistorique(true)}
+      onOpenParametres={() => setShowParametres(true)}
     />
   )
 }

@@ -142,30 +142,41 @@ export default function Login({ onLogin }: LoginProps) {
   }
 
   return (
-    <div className="min-h-screen w-full bg-white bg-[url('/background-light.jpg')] dark:bg-[#050818] dark:bg-[url('/background.jpg')] bg-cover bg-center relative overflow-hidden flex items-center justify-center p-4">
-      <div className="pointer-events-none absolute inset-0 bg-white/60 dark:hidden">
-        <AnimatedLines color="124,58,237" lineCount={8} /> 
-
-        <div className="absolute -top-32 -right-32 w-96 h-96 bg-violet-200/50 rounded-full blur-3xl" />
-        <div className="absolute -bottom-32 -left-32 w-96 h-96 bg-blue-200/50 rounded-full blur-3xl" />
+    <div className="min-h-screen w-full relative overflow-hidden flex items-center justify-center p-4 bg-[#fafaf9] dark:bg-[#07040f]">
+      {/* Fond mesh violet, cohérent avec le reste de l'app — plus de dépendance à des images manquantes */}
+      <div
+        className="pointer-events-none absolute inset-0 dark:hidden"
+        style={{
+          background:
+            'radial-gradient(ellipse 70% 55% at 10% 0%, rgba(139,92,246,0.14), transparent 60%), radial-gradient(ellipse 60% 50% at 100% 10%, rgba(217,70,239,0.10), transparent 60%), radial-gradient(ellipse 55% 45% at 45% 100%, rgba(167,139,250,0.10), transparent 60%)',
+        }}
+      >
+        <AnimatedLines color="124,58,237" lineCount={8} />
       </div>
-      <div className="hidden dark:block absolute inset-0 bg-[#050818]/40">
-        <AnimatedLines color="180,190,255" lineCount={8} />
+      <div
+        className="pointer-events-none hidden dark:block absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(ellipse 65% 50% at 8% -5%, rgba(139,92,246,0.18), transparent 60%), radial-gradient(ellipse 55% 45% at 100% 0%, rgba(217,70,239,0.10), transparent 55%), radial-gradient(ellipse 60% 50% at 50% 110%, rgba(76,29,149,0.20), transparent 60%)',
+        }}
+      >
+        <AnimatedLines color="196,181,253" lineCount={8} />
       </div>
 
-      <div className="relative w-full max-w-sm bg-white dark:bg-gray-900 rounded-3xl shadow-xl border border-gray-100 dark:border-gray-800 p-8 animate-fade-in">
+      <div className="relative w-full max-w-sm card-surface !bg-white dark:!bg-gray-900/90 !rounded-3xl shadow-xl p-8 animate-fade-in">
+        <div className="absolute top-0 left-8 right-8 h-0.5 bg-gradient-to-r from-transparent via-violet-500 to-transparent rounded-full" />
         <div className="flex flex-col items-center mb-8">
-          <div className="w-12 h-12 rounded-2xl bg-violet-600 flex items-center justify-center text-white font-bold text-xl mb-4">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-violet-500 via-violet-600 to-fuchsia-600 flex items-center justify-center text-white font-bold text-xl mb-4 shadow-sm shadow-violet-500/40 ring-1 ring-violet-300/30 animate-glow-pulse">
             B
           </div>
-          <h1 className="text-lg font-bold text-gray-800 dark:text-gray-100 text-center">{titles[mode]}</h1>
+          <h1 className="text-lg font-bold text-gray-900 dark:text-gray-100 text-center">{titles[mode]}</h1>
         </div>
 
         {info && (
-          <p className="text-xs text-emerald-600 bg-emerald-50 dark:bg-emerald-950 rounded-lg px-3 py-2 mb-4">{info}</p>
+          <p className="animate-fade-in text-xs text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/10 rounded-lg px-3 py-2 mb-4">{info}</p>
         )}
         {error && (
-          <p className="text-xs text-red-500 bg-red-50 dark:bg-red-950 rounded-lg px-3 py-2 mb-4">{error}</p>
+          <p className="animate-fade-in text-xs text-red-600 dark:text-red-300 bg-red-50 dark:bg-red-500/10 rounded-lg px-3 py-2 mb-4">{error}</p>
         )}
 
         {mode === 'login' && (
@@ -179,7 +190,7 @@ export default function Login({ onLogin }: LoginProps) {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="ton@email.com"
-                className="w-full mt-1 border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 dark:text-gray-100 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-400"
+                className="w-full mt-1 border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 dark:text-gray-100 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-400 transition-shadow"
               />
             </div>
             <div>
@@ -191,7 +202,7 @@ export default function Login({ onLogin }: LoginProps) {
                     resetMessages()
                     setMode('forgot')
                   }}
-                  className="text-xs text-violet-600 hover:text-violet-700 font-medium"
+                  className="text-xs text-violet-600 dark:text-violet-400 hover:text-violet-800 dark:hover:text-violet-300 font-medium"
                 >
                   Oublié ?
                 </button>
@@ -202,13 +213,13 @@ export default function Login({ onLogin }: LoginProps) {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full mt-1 border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 dark:text-gray-100 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-400"
+                className="w-full mt-1 border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 dark:text-gray-100 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-400 transition-shadow"
               />
             </div>
             <button
               type="submit"
               disabled={loading}
-              className="mt-2 bg-violet-600 hover:bg-violet-700 disabled:opacity-60 text-white rounded-xl py-2.5 text-sm font-semibold transition-colors"
+              className="btn-interactive mt-2 bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:brightness-110 disabled:opacity-60 text-white rounded-xl py-2.5 text-sm font-semibold shadow-sm shadow-violet-500/30"
             >
               {loading ? 'Connexion...' : 'Se connecter'}
             </button>
@@ -220,7 +231,7 @@ export default function Login({ onLogin }: LoginProps) {
                   resetMessages()
                   setMode('signup')
                 }}
-                className="text-violet-600 hover:text-violet-700 font-medium"
+                className="text-violet-600 dark:text-violet-400 hover:text-violet-800 dark:hover:text-violet-300 font-medium"
               >
                 Créer un compte
               </button>
@@ -239,7 +250,7 @@ export default function Login({ onLogin }: LoginProps) {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="ton@email.com"
-                className="w-full mt-1 border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 dark:text-gray-100 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-400"
+                className="w-full mt-1 border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 dark:text-gray-100 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-400 transition-shadow"
               />
             </div>
             <div>
@@ -250,7 +261,7 @@ export default function Login({ onLogin }: LoginProps) {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="6 caractères minimum"
-                className="w-full mt-1 border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 dark:text-gray-100 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-400"
+                className="w-full mt-1 border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 dark:text-gray-100 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-400 transition-shadow"
               />
             </div>
             <div>
@@ -261,13 +272,13 @@ export default function Login({ onLogin }: LoginProps) {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full mt-1 border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 dark:text-gray-100 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-400"
+                className="w-full mt-1 border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 dark:text-gray-100 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-400 transition-shadow"
               />
             </div>
             <button
               type="submit"
               disabled={loading}
-              className="mt-2 bg-violet-600 hover:bg-violet-700 disabled:opacity-60 text-white rounded-xl py-2.5 text-sm font-semibold transition-colors"
+              className="btn-interactive mt-2 bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:brightness-110 disabled:opacity-60 text-white rounded-xl py-2.5 text-sm font-semibold shadow-sm shadow-violet-500/30"
             >
               {loading ? 'Création...' : 'Créer mon compte'}
             </button>
@@ -279,7 +290,7 @@ export default function Login({ onLogin }: LoginProps) {
                   resetMessages()
                   setMode('login')
                 }}
-                className="text-violet-600 hover:text-violet-700 font-medium"
+                className="text-violet-600 dark:text-violet-400 hover:text-violet-800 dark:hover:text-violet-300 font-medium"
               >
                 Se connecter
               </button>
@@ -301,13 +312,13 @@ export default function Login({ onLogin }: LoginProps) {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="ton@email.com"
-                className="w-full mt-1 border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 dark:text-gray-100 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-400"
+                className="w-full mt-1 border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 dark:text-gray-100 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-400 transition-shadow"
               />
             </div>
             <button
               type="submit"
               disabled={loading}
-              className="mt-2 bg-violet-600 hover:bg-violet-700 disabled:opacity-60 text-white rounded-xl py-2.5 text-sm font-semibold transition-colors"
+              className="btn-interactive mt-2 bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:brightness-110 disabled:opacity-60 text-white rounded-xl py-2.5 text-sm font-semibold shadow-sm shadow-violet-500/30"
             >
               {loading ? 'Envoi...' : 'Envoyer le lien'}
             </button>
@@ -317,7 +328,7 @@ export default function Login({ onLogin }: LoginProps) {
                 resetMessages()
                 setMode('login')
               }}
-              className="text-xs text-center text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+              className="text-xs text-center text-gray-400 hover:text-violet-600 dark:hover:text-violet-300"
             >
               ← Retour à la connexion
             </button>
@@ -327,7 +338,7 @@ export default function Login({ onLogin }: LoginProps) {
         {mode === 'forgot-sent' && (
           <div className="flex flex-col gap-4 text-center">
             <p className="text-sm text-gray-500 dark:text-gray-400">
-              Un email a été envoyé à <span className="font-medium text-gray-700 dark:text-gray-200">{email}</span>.
+              Un email a été envoyé à <span className="font-medium text-gray-800 dark:text-gray-200">{email}</span>.
               Clique sur le lien qu'il contient pour choisir un nouveau mot de passe.
             </p>
             <button
@@ -335,7 +346,7 @@ export default function Login({ onLogin }: LoginProps) {
                 resetMessages()
                 setMode('login')
               }}
-              className="text-xs text-violet-600 hover:text-violet-700 font-medium"
+              className="text-xs text-violet-600 dark:text-violet-400 hover:text-violet-800 dark:hover:text-violet-300 font-medium"
             >
               ← Retour à la connexion
             </button>
@@ -353,7 +364,7 @@ export default function Login({ onLogin }: LoginProps) {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="6 caractères minimum"
-                className="w-full mt-1 border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 dark:text-gray-100 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-400"
+                className="w-full mt-1 border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 dark:text-gray-100 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-400 transition-shadow"
               />
             </div>
             <div>
@@ -364,13 +375,13 @@ export default function Login({ onLogin }: LoginProps) {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full mt-1 border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 dark:text-gray-100 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-400"
+                className="w-full mt-1 border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 dark:text-gray-100 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-400 transition-shadow"
               />
             </div>
             <button
               type="submit"
               disabled={loading}
-              className="mt-2 bg-violet-600 hover:bg-violet-700 disabled:opacity-60 text-white rounded-xl py-2.5 text-sm font-semibold transition-colors"
+              className="btn-interactive mt-2 bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:brightness-110 disabled:opacity-60 text-white rounded-xl py-2.5 text-sm font-semibold shadow-sm shadow-violet-500/30"
             >
               {loading ? 'Enregistrement...' : 'Changer le mot de passe'}
             </button>
@@ -388,7 +399,7 @@ export default function Login({ onLogin }: LoginProps) {
                 resetMessages()
                 setMode('login')
               }}
-              className="text-xs text-violet-600 hover:text-violet-700 font-medium"
+              className="text-xs text-violet-600 dark:text-violet-400 hover:text-violet-800 dark:hover:text-violet-300 font-medium"
             >
               ← Retour à la connexion
             </button>

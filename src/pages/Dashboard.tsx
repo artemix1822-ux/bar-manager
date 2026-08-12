@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactElement } from 'react'
 import { supabase } from '../lib/supabaseClient'
 import Layout from '../components/Layout'
 import { useCountUp } from '../lib/useCountUp'
@@ -16,25 +16,82 @@ interface DashboardProps {
   onOpenPerformances: () => void
   onOpenBackOffice: () => void
   onOpenHistorique: () => void
+  onOpenParametres: () => void
 }
 
 const avatarColors = [
   'from-violet-500 to-indigo-500',
-  'from-rose-400 to-orange-400',
+  'from-fuchsia-500 to-violet-600',
   'from-emerald-400 to-teal-500',
   'from-sky-400 to-blue-500',
-  'from-amber-400 to-pink-500',
+  'from-violet-400 to-purple-600',
 ]
 
-function StatCard({ label, value, suffix = '' }: { label: string; value: number; suffix?: string }) {
+const statIcons: Record<string, ReactElement> = {
+  serveurs: (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+      <circle cx="9" cy="7" r="4" />
+      <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+    </svg>
+  ),
+  ventes: (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+      <path d="M3 3v18h18" />
+      <path d="M18.7 8 12 14.7l-3.5-3.5L2 17.7" />
+    </svg>
+  ),
+  espece: (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+      <rect x="2" y="6" width="20" height="12" rx="2" />
+      <circle cx="12" cy="12" r="2" />
+    </svg>
+  ),
+  wave: (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+      <path d="M2 12c2-4 4-4 6 0s4 4 6 0 4-4 6 0" />
+    </svg>
+  ),
+  retours: (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+      <path d="M3 12a9 9 0 1 0 3-6.7" />
+      <path d="M3 3v5h5" />
+    </svg>
+  ),
+}
+
+function StatCard({
+  icon,
+  label,
+  value,
+  suffix = '',
+  accent = 'from-violet-500 to-fuchsia-600',
+  delay = 0,
+}: {
+  icon: ReactElement
+  label: string
+  value: number
+  suffix?: string
+  accent?: string
+  delay?: number
+}) {
   const animated = useCountUp(value)
   return (
-    <div className="animate-fade-in bg-white/70 dark:bg-gray-900/50 backdrop-blur-sm border border-gray-100 dark:border-white/10 rounded-2xl p-4">
-      <p className="text-2xl sm:text-3xl font-bold text-gray-800 dark:text-gray-100 tabular-nums">
+    <div
+      className="animate-fade-in card-surface p-4 relative overflow-hidden group"
+      style={{ animationDelay: `${delay}ms` }}
+    >
+      <div className={`absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r ${accent} opacity-70`} />
+      <div
+        className={`w-8 h-8 rounded-lg bg-gradient-to-br ${accent} flex items-center justify-center text-white mb-2.5 shadow-sm transition-transform duration-200 group-hover:scale-110`}
+      >
+        {icon}
+      </div>
+      <p className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-gray-100 tabular-nums leading-none">
         {animated}
         {suffix}
       </p>
-      <p className="text-xs text-gray-500 dark:text-gray-400 font-medium mt-0.5">{label}</p>
+      <p className="text-xs text-gray-600 dark:text-gray-400 font-medium mt-1.5">{label}</p>
     </div>
   )
 }
@@ -45,6 +102,7 @@ export default function Dashboard({
   onOpenPerformances,
   onOpenBackOffice,
   onOpenHistorique,
+  onOpenParametres,
 }: DashboardProps) {
   const [servers, setServers] = useState<Server[]>([])
   const [loading, setLoading] = useState(true)
@@ -173,7 +231,7 @@ export default function Dashboard({
           { name: 'Wave', value: totalWave },
         ]
       : [{ name: 'Aucune vente', value: 1 }]
-  const donutColors = totalJour > 0 ? ['#7c3aed', '#f59e0b'] : ['#e5e7eb']
+  const donutColors = totalJour > 0 ? ['#7c3aed', '#d946ef'] : ['#e5e7eb']
 
   return (
     <Layout
@@ -183,50 +241,116 @@ export default function Dashboard({
       onOpenPerformances={onOpenPerformances}
       onOpenBackOffice={onOpenBackOffice}
       onOpenHistorique={onOpenHistorique}
+      onOpenParametres={onOpenParametres}
     >
       <div className="mb-6 flex items-center justify-between flex-wrap gap-2">
-        <h1 className="text-2xl font-bold text-gray-800 dark:text-gray-100 tracking-tight">Dashboard</h1>
-        <span className="flex items-center gap-2 text-xs font-medium text-violet-600 dark:text-violet-300 bg-violet-50 dark:bg-violet-500/10 px-3 py-1.5 rounded-full capitalize">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100 tracking-tight">Dashboard</h1>
+          <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Vue d'ensemble de l'activité en direct</p>
+        </div>
+        <span className="flex items-center gap-2 text-xs font-medium text-violet-700 dark:text-violet-300 bg-violet-100 dark:bg-violet-500/10 px-3 py-1.5 rounded-full capitalize border border-violet-200/50 dark:border-violet-400/10">
+          <span className="relative flex w-1.5 h-1.5">
+            <span className="animate-soft-pulse absolute inline-flex h-full w-full rounded-full bg-emerald-500" />
+            <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500" />
+          </span>
           {today}
         </span>
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-4 mb-6">
-        <StatCard label="Serveurs actifs" value={servers.length} />
-        <StatCard label="Ventes aujourd'hui" value={nbVentesJour} />
-        <StatCard label="Total Espèce" value={totalEspece} suffix=" F" />
-        <StatCard label="Total Wave" value={totalWave} suffix=" F" />
-        <StatCard label="Retours signalés" value={nbRetours} />
+        <StatCard
+          icon={statIcons.serveurs}
+          label="Serveurs actifs"
+          value={servers.length}
+          accent="from-violet-500 to-indigo-600"
+          delay={0}
+        />
+        <StatCard
+          icon={statIcons.ventes}
+          label="Ventes aujourd'hui"
+          value={nbVentesJour}
+          accent="from-fuchsia-500 to-violet-600"
+          delay={40}
+        />
+        <StatCard
+          icon={statIcons.espece}
+          label="Total Espèce"
+          value={totalEspece}
+          suffix=" F"
+          accent="from-emerald-500 to-teal-600"
+          delay={80}
+        />
+        <StatCard
+          icon={statIcons.wave}
+          label="Total Wave"
+          value={totalWave}
+          suffix=" F"
+          accent="from-sky-500 to-blue-600"
+          delay={120}
+        />
+        <StatCard
+          icon={statIcons.retours}
+          label="Retours signalés"
+          value={nbRetours}
+          accent="from-orange-500 to-rose-600"
+          delay={160}
+        />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
-        <div className="lg:col-span-2 bg-white/70 dark:bg-gray-900/50 backdrop-blur-sm border border-gray-100 dark:border-white/10 rounded-2xl p-5 animate-fade-in">
+        <div className="lg:col-span-2 card-surface p-5 animate-fade-in">
           <div className="flex items-center justify-between mb-4">
-            <p className="font-semibold text-gray-700 dark:text-gray-200 text-sm">Ventes (7 derniers jours)</p>
+            <p className="font-semibold text-gray-800 dark:text-gray-200 text-sm">Ventes (7 derniers jours)</p>
             <div className="flex gap-3 text-xs">
-              <span className="flex items-center gap-1 text-gray-500 dark:text-gray-400">
+              <span className="flex items-center gap-1 text-gray-600 dark:text-gray-400">
                 <span className="w-2 h-2 rounded-full bg-violet-500 inline-block" /> Espèce
               </span>
-              <span className="flex items-center gap-1 text-gray-500 dark:text-gray-400">
-                <span className="w-2 h-2 rounded-full bg-amber-500 inline-block" /> Wave
+              <span className="flex items-center gap-1 text-gray-600 dark:text-gray-400">
+                <span className="w-2 h-2 rounded-full bg-fuchsia-500 inline-block" /> Wave
               </span>
             </div>
           </div>
           <div style={{ height: 180 }}>
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={weekData}>
+                <defs>
+                  <linearGradient id="especeLine" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stopColor="#7c3aed" />
+                    <stop offset="100%" stopColor="#4c1d95" />
+                  </linearGradient>
+                  <linearGradient id="waveLine" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stopColor="#d946ef" />
+                    <stop offset="100%" stopColor="#a21caf" />
+                  </linearGradient>
+                </defs>
                 <XAxis dataKey="label" tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
                 <Tooltip formatter={(value) => `${value} FCFA`} />
-                <Line type="monotone" dataKey="espece" stroke="#7c3aed" strokeWidth={2} dot={{ r: 2.5 }} />
-                <Line type="monotone" dataKey="wave" stroke="#f59e0b" strokeWidth={2} dot={{ r: 2.5 }} />
+                <Line
+                  type="monotone"
+                  dataKey="espece"
+                  stroke="url(#especeLine)"
+                  strokeWidth={2.5}
+                  dot={{ r: 2.5, fill: '#7c3aed' }}
+                  activeDot={{ r: 5 }}
+                  animationDuration={700}
+                />
+                <Line
+                  type="monotone"
+                  dataKey="wave"
+                  stroke="url(#waveLine)"
+                  strokeWidth={2.5}
+                  dot={{ r: 2.5, fill: '#d946ef' }}
+                  activeDot={{ r: 5 }}
+                  animationDuration={700}
+                  animationBegin={150}
+                />
               </LineChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        <div className="bg-white/70 dark:bg-gray-900/50 backdrop-blur-sm border border-gray-100 dark:border-white/10 rounded-2xl p-5 animate-fade-in flex flex-col items-center">
-          <p className="font-semibold text-gray-700 dark:text-gray-200 text-sm mb-2 self-start">Paiements du jour</p>
+        <div className="card-surface p-5 animate-fade-in flex flex-col items-center">
+          <p className="font-semibold text-gray-800 dark:text-gray-200 text-sm mb-2 self-start">Paiements du jour</p>
           <div style={{ width: '100%', height: 140 }} className="relative">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
@@ -238,6 +362,7 @@ export default function Dashboard({
                   paddingAngle={4}
                   cornerRadius={6}
                   stroke="none"
+                  animationDuration={700}
                 >
                   {donutData.map((_, i) => (
                     <Cell key={i} fill={donutColors[i]} />
@@ -247,36 +372,40 @@ export default function Dashboard({
               </PieChart>
             </ResponsiveContainer>
             <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-              <p className="text-lg font-bold text-gray-800 dark:text-gray-100">{totalJour} F</p>
+              <p className="text-lg font-bold text-gray-900 dark:text-gray-100 tabular-nums">{totalJour} F</p>
             </div>
           </div>
           <div className="flex gap-4 mt-2 text-xs">
-            <span className="flex items-center gap-1 text-gray-500 dark:text-gray-400">
+            <span className="flex items-center gap-1 text-gray-600 dark:text-gray-400">
               <span className="w-2 h-2 rounded-full bg-violet-600 inline-block" /> Espèce
             </span>
-            <span className="flex items-center gap-1 text-gray-500 dark:text-gray-400">
-              <span className="w-2 h-2 rounded-full bg-amber-500 inline-block" /> Wave
+            <span className="flex items-center gap-1 text-gray-600 dark:text-gray-400">
+              <span className="w-2 h-2 rounded-full bg-fuchsia-500 inline-block" /> Wave
             </span>
           </div>
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="bg-white/70 dark:bg-gray-900/50 backdrop-blur-sm border border-gray-100 dark:border-white/10 rounded-2xl p-5 animate-fade-in">
-          <p className="font-semibold text-gray-700 dark:text-gray-200 text-sm mb-3">Plus vendus aujourd'hui</p>
+        <div className="card-surface p-5 animate-fade-in">
+          <p className="font-semibold text-gray-800 dark:text-gray-200 text-sm mb-3">Plus vendus aujourd'hui</p>
           {topProducts.length === 0 ? (
-            <p className="text-xs text-gray-400">Aucune vente pour l'instant.</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400">Aucune vente pour l'instant.</p>
           ) : (
             <div className="flex flex-col gap-2">
               {topProducts.map((p, i) => (
-                <div key={p.name} className="flex items-center justify-between text-sm">
+                <div
+                  key={p.name}
+                  className="animate-fade-in flex items-center justify-between text-sm"
+                  style={{ animationDelay: `${i * 40}ms` }}
+                >
                   <div className="flex items-center gap-2">
-                    <span className="w-5 h-5 rounded-full bg-violet-100 dark:bg-violet-500/20 text-violet-600 dark:text-violet-300 text-xs flex items-center justify-center font-bold">
+                    <span className="w-5 h-5 rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-600 text-white text-xs flex items-center justify-center font-bold shadow-sm">
                       {i + 1}
                     </span>
-                    <span className="text-gray-600 dark:text-gray-300">{p.name}</span>
+                    <span className="text-gray-700 dark:text-gray-300">{p.name}</span>
                   </div>
-                  <span className="text-xs bg-gray-100 dark:bg-white/10 text-gray-500 dark:text-gray-400 px-2 py-0.5 rounded-full">
+                  <span className="text-xs bg-violet-100 dark:bg-violet-500/10 text-violet-700 dark:text-violet-300 font-semibold px-2 py-0.5 rounded-full">
                     {p.count}x
                   </span>
                 </div>
@@ -285,13 +414,13 @@ export default function Dashboard({
           )}
         </div>
 
-        <div className="lg:col-span-2 bg-white/70 dark:bg-gray-900/50 backdrop-blur-sm border border-gray-100 dark:border-white/10 rounded-2xl p-5 animate-fade-in">
+        <div className="lg:col-span-2 card-surface p-5 animate-fade-in">
           <div className="flex items-center justify-between mb-3">
-            <p className="font-semibold text-gray-700 dark:text-gray-200 text-sm">Serveurs en service</p>
+            <p className="font-semibold text-gray-800 dark:text-gray-200 text-sm">Serveurs en service</p>
             {!showAddForm && (
               <button
                 onClick={() => setShowAddForm(true)}
-                className="text-xs text-violet-600 dark:text-violet-300 font-semibold hover:text-violet-700"
+                className="btn-interactive text-xs text-violet-700 dark:text-violet-300 font-semibold hover:text-violet-800"
               >
                 + Ajouter
               </button>
@@ -308,35 +437,40 @@ export default function Dashboard({
                 onChange={(e) => setNewName(e.target.value)}
                 className="flex-1 border border-gray-200 dark:border-white/10 bg-white dark:bg-gray-800 dark:text-gray-100 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-400"
               />
-              <button type="submit" className="bg-violet-600 text-white text-xs font-semibold px-3 rounded-lg">
+              <button type="submit" className="btn-interactive bg-violet-600 text-white text-xs font-semibold px-3 rounded-lg">
                 OK
               </button>
-              <button type="button" onClick={() => setShowAddForm(false)} className="text-xs text-gray-400 px-2">
+              <button type="button" onClick={() => setShowAddForm(false)} className="text-xs text-gray-500 px-2">
                 Annuler
               </button>
             </form>
           )}
 
           {loading ? (
-            <p className="text-xs text-gray-400">Chargement...</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {[0, 1].map((i) => (
+                <div key={i} className="h-12 rounded-xl skeleton-shimmer" />
+              ))}
+            </div>
           ) : servers.length === 0 ? (
-            <p className="text-xs text-gray-400">Aucun serveur pour l'instant.</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400">Aucun serveur pour l'instant.</p>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {servers.map((server, index) => (
                 <button
                   key={server.id}
                   onClick={() => onSelectServer(server)}
-                  className="flex items-center gap-3 bg-white dark:bg-gray-800 rounded-xl px-3 py-2.5 hover:shadow-md hover:-translate-y-0.5 transition-all duration-150 text-left"
+                  className="animate-fade-in btn-interactive flex items-center gap-3 bg-white dark:bg-gray-800 rounded-xl px-3 py-2.5 hover:shadow-lg hover:shadow-violet-500/10 hover:-translate-y-0.5 text-left border border-gray-100 dark:border-white/5 hover:border-violet-200 dark:hover:border-violet-400/30"
+                  style={{ animationDelay: `${index * 35}ms` }}
                 >
                   <span
                     className={`w-8 h-8 shrink-0 rounded-full bg-gradient-to-br ${
                       avatarColors[index % avatarColors.length]
-                    } flex items-center justify-center text-white font-bold text-xs`}
+                    } flex items-center justify-center text-white font-bold text-xs shadow-sm`}
                   >
                     {server.name.charAt(0).toUpperCase()}
                   </span>
-                  <span className="text-sm font-medium text-gray-700 dark:text-gray-200 truncate">
+                  <span className="text-sm font-medium text-gray-800 dark:text-gray-200 truncate">
                     {server.name}
                   </span>
                 </button>
